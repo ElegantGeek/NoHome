@@ -1,6 +1,6 @@
 # NoHome
 
-[![Version](https://img.shields.io/badge/version-1.0.4-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.0.5-blue.svg)](CHANGELOG.md)
 [![Android](https://img.shields.io/badge/Android-8.0%2B%20(API%2026%2B)-3ddc84.svg)](#兼容性)
 [![Framework](https://img.shields.io/badge/LSPosed-legacy%20API%2082-8a2be2.svg)](#安装lsposed--root)
 [![Size](https://img.shields.io/badge/APK-~10.5%20KB-lightgrey.svg)](#变更)
@@ -16,7 +16,7 @@
 - **通用**：一个模块覆盖所有桌面，运行时用当前进程包名自检，不维护包名白名单。
 - **只影响桌面**：进程内找不到自己的 HOME Activity 就直接 no-op，普通 App 即使被误勾选也不会被伪造。
 - **覆盖 21 条默认桌面判定路径**：`RoleManager` 角色查询、`ApplicationPackageManager` 的 `resolve*` / `queryIntentActivities*` / `getHomeActivities`，含 API 33+ 的 `ResolveInfoFlags` 重载与 `*AsUser` 变体。
-- **LSPosed 推荐作用域**：Manifest 里声明 `xposedscope` 指向 `@array/xposed_scope`，内置主流桌面（含 AOSP / Pixel / 各 ROM / 第三方）的包名，LSPosed 会把它们置顶标「Recommended」。（内置 84 个包名，见[推荐作用域](#推荐作用域)。）
+- **LSPosed 推荐作用域**：Manifest 里声明 `xposedscope` 指向 `@array/xposed_scope`，内置主流**第三方**桌面（Nova / Niagara / Lawnchair / Smart / Kvaesitso 等）的包名，LSPosed 会把它们置顶标「Recommended」。（内置 53 个包名，不收系统自带 / ROM 内置桌面，见[推荐作用域](#推荐作用域)。）
 - **小**：R8 压缩 + v1 签名，APK 约 10.5 KB。
 
 ## 覆盖的 Hook
@@ -36,7 +36,7 @@
 
 ## 安装（LSPosed / root）
 
-1. 下载并安装 `nohome-1.0.4.apk`（[Releases](../../releases)）。
+1. 下载并安装 `nohome-1.0.5.apk`（[Releases](../../releases)）。
 2. 在 LSPosed 里启用模块。作用域里勾选要伪装的桌面——已内置主流桌面的推荐勾选，选你的桌面即可，多桌面可多选。
 3. 强制停止该桌面，再重新打开。
 
@@ -53,7 +53,7 @@ LSPatch 通过给目标 APK 打补丁加载模块。
 脚本会自动把 LSPatch CLI 下载到 `tools/lspatch.jar`（内置 SHA-256，校验不过直接失败），输出 `dist/patched/*-lspatched.apk`。也可以手动：
 
 ```bash
-java -jar lspatch.jar launcher.apk -m nohome-1.0.4.apk -o out -f
+java -jar lspatch.jar launcher.apk -m nohome-1.0.5.apk -o out -f
 adb uninstall <包名>
 adb install out/*-lspatched.apk
 ```
@@ -68,7 +68,7 @@ adb install out/*-lspatched.apk
 
 > 注意：`assets/xposed_scope` 这类「放在 assets 里的作用域文件」对 legacy 模块**无效**——LSPosed 只从 Manifest 的 `xposedscope`（资源数组或分号串）和现代格式的 `META-INF/xposed/scope.list` 读。
 
-内置 84 个包名：AOSP / 类原生 5、国产 ROM 19（小米/POCO、华为、荣耀、OPPO、一加、realme、vivo/iQOO、魅族、中兴/努比亚、传音、联想、TCL、金立、锤子）、海外厂商 7（三星、索尼、LG、华硕、Nothing、摩托罗拉、诺基亚）、第三方桌面 53（Nova、Niagara、Lawnchair、Smart、Kvaesitso、Neo、Total、Apex、ADW、Evie、KISS、AIO、Microsoft、GO、TSF、Solo、APUS、Holo、Atom、CM、Next、Ratio、Before、Stario、Hyperion、Action、Pear、Yandex、Shade、OpenLauncher 等）。逐条来源见 [`docs/launcher-scope.md`](docs/launcher-scope.md)。
+内置 53 个包名，**只收第三方桌面**（Nova、Niagara、Lawnchair、Smart、Kvaesitso、Neo、Total、Apex、ADW、Evie、KISS、AIO、Microsoft、GO、TSF、Solo、APUS、Holo、Atom、CM、Next、Ratio、Before、Stario、Hyperion、Action、Pear、Yandex、Shade、OpenLauncher 等）。系统自带桌面（AOSP / Pixel / MIUI / ColorOS / One UI 等 ROM 内置）已全部移除——模块只针对用户自己安装的第三方桌面。逐条来源见 [`docs/launcher-scope.md`](docs/launcher-scope.md)。
 
 LSPosed 的表现：推荐项在作用域列表里置顶并标「Recommended」，如果你**从未保存过**这个模块的作用域，会预填进待勾选列表；保存过就只高亮，不会覆盖你的选择——所以它只是省一次点击，不是替你决定。
 
@@ -90,7 +90,7 @@ export ANDROID_HOME=/path/to/Android/Sdk
 ./build.sh
 ```
 
-产物：`dist/nohome-1.0.4.apk`。构建确定性：`TZ=UTC`、固定 `SOURCE_DATE_EPOCH`、`zip -X`，同输入同 SHA-256。
+产物：`dist/nohome-1.0.5.apk`。构建确定性：`TZ=UTC`、固定 `SOURCE_DATE_EPOCH`、`zip -X`，同输入同 SHA-256。
 
 签名密钥不入库：`build.sh` 读 `keystore.properties`，没有就要求环境变量 `KEY_STORE_PASSWORD`。
 
@@ -99,7 +99,7 @@ export ANDROID_HOME=/path/to/Android/Sdk
 ## 校验
 
 ```bash
-./verify.sh dist/nohome-1.0.4.apk
+./verify.sh dist/nohome-1.0.5.apk
 ```
 
 检查项：v1 签名且 v2/v3/v4 关闭、zipalign、badging（包名/版本/minSdk 26/targetSdk 29/非 debuggable/无权限）、包内 7 个条目白名单、legacy 入口 `assets/xposed_init`、`xposedscope` 指向资源数组、从 `resources.arsc` 里捞出的包名合法且无重复无自身、dex 只有 2 个类且入口类保留 `public <init>()`、7 个方法引用齐全、无硬编码包名与发布口令。
@@ -129,7 +129,7 @@ docs/               作用域清单来源与发版说明
 
 ## 变更
 
-见 [CHANGELOG.md](CHANGELOG.md)。1.0.4 修了推荐作用域的 Manifest 属性（1.0.3 写错成 android:value，LSPosed 读不到）；功能相关改动与已知问题见 [docs/REVIEW-1.0.2.md](docs/REVIEW-1.0.2.md)。
+见 [CHANGELOG.md](CHANGELOG.md)。1.0.5 把推荐作用域收窄为只含第三方桌面（移除 31 个系统自带 / ROM 内置桌面）；功能相关改动与已知问题见 [docs/REVIEW-1.0.2.md](docs/REVIEW-1.0.2.md)。
 
 ## 声明
 

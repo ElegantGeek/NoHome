@@ -80,7 +80,7 @@ for pkg in re.findall(r'"([^"]+)"', "\n".join(buf)):
     print(pkg)
 PY
 SCOPE_LINES=$(grep -c . "$TMP_SCOPE" || true)
-[[ "$SCOPE_LINES" -ge 20 ]] || fail "推荐作用域条目过少: ${SCOPE_LINES:-0}"
+[[ "$SCOPE_LINES" -ge 50 ]] || fail "推荐作用域条目过少: ${SCOPE_LINES:-0}"
 BAD_PKG=$(grep -vE '^[a-z][a-z0-9_]*(\.[a-z0-9_]+)+$' "$TMP_SCOPE" || true)
 [[ -z $BAD_PKG ]] || fail "推荐作用域含非法包名: $(tr '\n' ' ' <<<"$BAD_PKG")"
 DUP=$(sort "$TMP_SCOPE" | uniq -d)

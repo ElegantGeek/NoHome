@@ -1,33 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 推荐作用域：LSPosed 读 Manifest 的 meta-data xposedscope（指向本数组），仅作推荐勾选。 -->
+<!-- 推荐作用域：LSPosed 读 Manifest 的 meta-data xposedscope（指向本数组），仅作推荐勾选。只收第三方桌面，不收系统自带 / ROM 内置桌面。 -->
 <resources>
     <string-array name="xposed_scope">
-        <item>com.android.launcher2</item>
-        <item>com.android.launcher3</item>
-        <item>com.google.android.apps.nexuslauncher</item>
-        <item>org.lineageos.trebuchet</item>
-        <item>com.miui.home</item>
-        <item>com.huawei.android.launcher</item>
-        <item>com.hihonor.android.launcher</item>
-        <item>com.oppo.launcher</item>
-        <item>com.android.launcher</item>
-        <item>net.oneplus.launcher</item>
-        <item>com.bbk.launcher2</item>
-        <item>com.meizu.flyme.launcher</item>
-        <item>com.zte.mifavor.launcher</item>
-        <item>com.transsion.hilauncher</item>
-        <item>com.transsion.itel.launcher</item>
-        <item>com.lenovo.xlauncher</item>
-        <item>com.tblenovo.launcher</item>
-        <item>com.zui.launcher</item>
-        <item>com.tcl.android.launcher</item>
-        <item>com.tct.simplelauncher</item>
-        <item>com.sec.android.app.launcher</item>
-        <item>com.sonymobile.launcher</item>
-        <item>com.lge.launcher3</item>
-        <item>com.asus.launcher</item>
-        <item>com.nothing.launcher</item>
-        <item>com.motorola.launcher3</item>
         <item>com.teslacoilsw.launcher</item>
         <item>bitpit.launcher</item>
         <item>app.lawnchair</item>
@@ -64,10 +38,6 @@
         <item>com.buzzpia.aqua.launcher</item>
         <item>com.powerpoint45.launcher</item>
         <item>com.powerpoint45.launcherpro</item>
-        <item>com.mi.android.globallauncher</item>
-        <item>com.gionee.launcher</item>
-        <item>com.google.android.launcher</item>
-        <item>com.nokia.z</item>
         <item>com.gau.go.launcherex</item>
         <item>com.gau.go.launcherex.s</item>
         <item>com.tsf.shell</item>
@@ -77,7 +47,6 @@
         <item>com.kk.launcher</item>
         <item>com.mobint.hololauncher</item>
         <item>com.dlto.atom.launcher</item>
-        <item>com.smartisanos.home</item>
         <item>com.hola.launcher</item>
         <item>com.gtp.nextlauncher</item>
         <item>com.ksmobile.launcher</item>

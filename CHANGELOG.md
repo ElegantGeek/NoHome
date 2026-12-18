@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.0.5] - 2026-12-18
+
+推荐作用域只保留第三方桌面：移除了 31 个系统自带 / ROM 内置桌面，数组从 84 条降到 53 条。Hook 逻辑与 1.0.4 相同。
+
+### 变更
+
+- **`res/values/arrays.xml`**：删掉 AOSP / 类原生 5（`com.android.launcher2`、`com.android.launcher3`、`com.google.android.apps.nexuslauncher`、`org.lineageos.trebuchet`、`com.google.android.launcher`）、国产 ROM 19（MIUI/POCO、华为、荣耀、OPPO、一加、realme、vivo/iQOO、魅族、中兴/努比亚、传音、联想、TCL、金立、锤子等）、海外厂商 7（三星、索尼、LG、华硕、Nothing、摩托罗拉、诺基亚）。
+- 保留第三方桌面 53 个：Nova、Niagara、Lawnchair 各变体、Smart Launcher 免费/付费、Kvaesitso、Neo、Total、Apex、ADW、Evie、Olauncher、Unlauncher、KISS、AIO、Ruthless、Microsoft、GO、TSF、Solo、Zero、APUS、KK、Holo、Atom、CM、Next、Ratio、Before、Stario、Posidon、Hyperion、Action、Pear、Yandex、Shade、OpenLauncher、Lucid 等。模块本身仍不写死包名，手动勾选任何桌面都生效，这个列表只是 LSPosed 的推荐项。
+- `verify.sh` 作用域条目下限从 ≥20 提到 ≥50。
+- `docs/launcher-scope.md` 保留 84 条核实记录，注明当前推荐只取第三方 53 条。
+
+### 体积 / 校验
+
+- APK 9,489 B（1.0.4 为 10,755 B），versionCode 6 / versionName 1.0.5，SHA-256 `fb4fcbcb9078b5e4448187f388410acea1d1d335026e1f59c69d1e7896111bc0`；v1 签名、zipalign、入口 `public <init>`、`xposedscope -> android:resource=@array/xposed_scope`、53 条包名合法。
+- 与 1.0.4 同签名可覆盖安装；装完重进作用域页即可看到新推荐列表（已保存的作用域不会被覆盖，点菜单「使用推荐作用域」会按新列表覆盖勾选）。
+
 ## [1.0.4] - 2026-12-18
 
 修 1.0.3 推荐作用域不生效。Hook 逻辑、包名表与 1.0.3 完全相同，只改 Manifest 一个属性。
