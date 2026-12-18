@@ -12,7 +12,7 @@
         <meta-data android:name="xposedmodule" android:value="true" />
         <meta-data android:name="xposeddescription" android:value="让任意第三方桌面认为自己是系统默认桌面" />
         <meta-data android:name="xposedminversion" android:value="82" />
-        <!-- 推荐作用域：LSPosed 在 Manager 里把这些包置顶为「Recommended」，仅在用户从未保存过作用域时预填。 -->
-        <meta-data android:name="xposedscope" android:value="@array/xposed_scope" />
+        <!-- 推荐作用域：必须用 android:resource 指向资源数组（LSPosed 读 metaData.getInt("xposedscope")，android:value 的引用不会被 PackageParser 存进 Bundle）。 -->
+        <meta-data android:name="xposedscope" android:resource="@array/xposed_scope" />
     </application>
 </manifest>

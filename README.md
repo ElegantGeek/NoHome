@@ -1,6 +1,6 @@
 # NoHome
 
-[![Version](https://img.shields.io/badge/version-1.0.3-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.0.4-blue.svg)](CHANGELOG.md)
 [![Android](https://img.shields.io/badge/Android-8.0%2B%20(API%2026%2B)-3ddc84.svg)](#兼容性)
 [![Framework](https://img.shields.io/badge/LSPosed-legacy%20API%2082-8a2be2.svg)](#安装lsposed--root)
 [![Size](https://img.shields.io/badge/APK-~10.5%20KB-lightgrey.svg)](#变更)
@@ -36,7 +36,7 @@
 
 ## 安装（LSPosed / root）
 
-1. 下载并安装 `nohome-1.0.3.apk`（[Releases](../../releases)）。
+1. 下载并安装 `nohome-1.0.4.apk`（[Releases](../../releases)）。
 2. 在 LSPosed 里启用模块。作用域里勾选要伪装的桌面——已内置主流桌面的推荐勾选，选你的桌面即可，多桌面可多选。
 3. 强制停止该桌面，再重新打开。
 
@@ -53,7 +53,7 @@ LSPatch 通过给目标 APK 打补丁加载模块。
 脚本会自动把 LSPatch CLI 下载到 `tools/lspatch.jar`（内置 SHA-256，校验不过直接失败），输出 `dist/patched/*-lspatched.apk`。也可以手动：
 
 ```bash
-java -jar lspatch.jar launcher.apk -m nohome-1.0.3.apk -o out -f
+java -jar lspatch.jar launcher.apk -m nohome-1.0.4.apk -o out -f
 adb uninstall <包名>
 adb install out/*-lspatched.apk
 ```
@@ -64,7 +64,7 @@ adb install out/*-lspatched.apk
 
 ## 推荐作用域
 
-推荐作用域走的是 **legacy 模块唯一被 LSPosed 读取的通道**：Manifest 的 `<meta-data android:name="xposedscope" android:value="@array/xposed_scope"/>`，数组本体在 [`res/values/arrays.xml`](res/values/arrays.xml)。
+推荐作用域走的是 **legacy 模块唯一被 LSPosed 读取的通道**：Manifest 的 `<meta-data android:name="xposedscope" android:resource="@array/xposed_scope"/>`，数组本体在 [`res/values/arrays.xml`](res/values/arrays.xml)。
 
 > 注意：`assets/xposed_scope` 这类「放在 assets 里的作用域文件」对 legacy 模块**无效**——LSPosed 只从 Manifest 的 `xposedscope`（资源数组或分号串）和现代格式的 `META-INF/xposed/scope.list` 读。
 
@@ -90,7 +90,7 @@ export ANDROID_HOME=/path/to/Android/Sdk
 ./build.sh
 ```
 
-产物：`dist/nohome-1.0.3.apk`。构建确定性：`TZ=UTC`、固定 `SOURCE_DATE_EPOCH`、`zip -X`，同输入同 SHA-256。
+产物：`dist/nohome-1.0.4.apk`。构建确定性：`TZ=UTC`、固定 `SOURCE_DATE_EPOCH`、`zip -X`，同输入同 SHA-256。
 
 签名密钥不入库：`build.sh` 读 `keystore.properties`，没有就要求环境变量 `KEY_STORE_PASSWORD`。
 
@@ -99,7 +99,7 @@ export ANDROID_HOME=/path/to/Android/Sdk
 ## 校验
 
 ```bash
-./verify.sh dist/nohome-1.0.3.apk
+./verify.sh dist/nohome-1.0.4.apk
 ```
 
 检查项：v1 签名且 v2/v3/v4 关闭、zipalign、badging（包名/版本/minSdk 26/targetSdk 29/非 debuggable/无权限）、包内 7 个条目白名单、legacy 入口 `assets/xposed_init`、`xposedscope` 指向资源数组、从 `resources.arsc` 里捞出的包名合法且无重复无自身、dex 只有 2 个类且入口类保留 `public <init>()`、7 个方法引用齐全、无硬编码包名与发布口令。
@@ -129,7 +129,7 @@ docs/               作用域清单来源与发版说明
 
 ## 变更
 
-见 [CHANGELOG.md](CHANGELOG.md)。1.0.3 只加了推荐作用域；功能相关改动与已知问题见 [docs/REVIEW-1.0.2.md](docs/REVIEW-1.0.2.md)。
+见 [CHANGELOG.md](CHANGELOG.md)。1.0.4 修了推荐作用域的 Manifest 属性（1.0.3 写错成 android:value，LSPosed 读不到）；功能相关改动与已知问题见 [docs/REVIEW-1.0.2.md](docs/REVIEW-1.0.2.md)。
 
 ## 声明
 

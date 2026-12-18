@@ -1,5 +1,32 @@
 # Changelog
 
+## [1.0.4] - 2026-12-18
+
+修 1.0.3 推荐作用域不生效。Hook 逻辑、包名表与 1.0.3 完全相同，只改 Manifest 一个属性。
+
+### 修复（阻断性）
+
+- **推荐作用域在 LSPosed 里不出现 / 不预勾选**：1.0.3 的 Manifest 写的是 `<meta-data android:name="xposedscope" android:value="@array/xposed_scope" />`，应为 `android:resource="@array/xposed_scope"`。
+  - LSPosed `ModuleUtil.Module.getScopeList()` 读的是 `app.metaData.getInt("xposedscope")`；而 AOSP `PackageParser.parseMetaData()` 只在 `android:resource` 时写 `Bundle.putInt(name, resId)`，`android:value` 指向资源数组时 `TypedValue` 是 `TYPE_REFERENCE`，落进 `else` 分支直接丢弃——`metaData` 里根本没有 `xposedscope` 这个 key，读出来是 0 / null。
+  - 对照：`io.github.lmk26.neteasemailhook`、`com.fkzhang.wechatxposed` 等已上架 legacy 模块的 APK 里，`xposedscope` 都是 `android:resource(0x01010025)`。
+  - 修复：Manifest 改为 `android:resource`；`verify.sh` 门禁改为要求 `android:resource(0x01010025)=@<array id>`，并禁止出现 `android:value(0x01010024)`（之前那条门禁反而把错误的 `android:value` 当通过条件）。
+- LSPosed 端表现（读 manager 源码确认）：`getScopeList()` 非空时才会把包名放进推荐集合，在作用域列表置顶、条目下方显示「由模块推荐」，菜单出现「使用推荐作用域」。
+
+### 关于「预勾选」的边界
+
+- 只有该模块**保存过的作用域为空**时才会自动预勾选推荐包（`ScopeAdapter.refresh()` 的 `emptyCheckedList`）。你之前给 NoHome 保存过作用域（`bitpit.launcher` 已勾选），LSPosed 不会覆盖已有勾选，只会高亮推荐项；此时点右上角菜单 →「使用推荐作用域」即可一次勾上 84 个。
+- 想回到纯预勾选状态：把模块作用域全部取消保存一次，重新进入作用域页即可。
+
+### 体积 / 校验
+
+| 版本 | APK | 说明 |
+|---|---|---|
+| 1.0.3 | 10,737 B | `android:value`，推荐作用域静默失效 |
+| 1.0.4 | 10,755 B | `android:resource`，其余不变 |
+
+- `verify.sh` 全绿：v1 签名 / zipalign / 1.0.4 (code 5) / SDK 26-29 / 7 条目 / 入口 `public <init>` / 84 条包名 / `xposedscope -> android:resource=@array/xposed_scope (0x7f010000)`。
+- 与 1.0.3 同签名，可直接覆盖安装。
+
 ## [1.0.3] - 2026-12-18
 
 只加推荐作用域，Hook 逻辑与 1.0.2 完全相同。

@@ -93,10 +93,14 @@ grep -q "xposedmodule" <<<"$MANIFEST" || fail "Manifest 缺少 xposedmodule"
 grep -q "xposedminversion" <<<"$MANIFEST" || fail "Manifest 缺少 xposedminversion"
 grep -q "82" <<<"$MANIFEST" || fail "xposedminversion 不是 82"
 grep -q "xposedscope" <<<"$MANIFEST" || fail "Manifest 缺少 xposedscope meta-data（推荐作用域靠它）"
-# aapt2 会把 @array/xposed_scope 编译成资源 id（@0x7f...），上面 4.2 已按名字从 arsc 捞到数组并验过内容
-grep -qE 'name\(0x01010003\)="xposedscope".*' <<<"$MANIFEST" || fail "xposedscope meta-data 名不对"
-grep -qE 'android:value\(0x01010024\)=@0x7f' <<<"$MANIFEST" || fail "xposedscope 未指向资源数组（应为 @array/xposed_scope 编译后的 @0x7f…）"
-pass "Manifest: xposedmodule / xposedminversion=82 / xposedscope -> @array/xposed_scope"
+# LSPosed 读的是 app.metaData.getInt("xposedscope")，只有 android:resource 会被 PackageParser 存成 int 资源 id；
+# 写成 android:value="@array/..." 时 TypedValue 是 TYPE_REFERENCE，Bundle 里根本不会存这个 key（静默失效）。
+SCOPE_ID=$(sed -nE 's/.*resource (0x7f[0-9a-f]+) array\/xposed_scope.*/\1/p' "$TMP_RES" | head -1)
+[[ -n "$SCOPE_ID" ]] || fail "resources.arsc 里找不到 array/xposed_scope"
+SCOPE_NODE=$(awk -v pat='name(0x01010003)="xposedscope"' 'index($0, pat) { hit=1; print; next } hit && /E: meta-data/ { exit } hit { print }' <<<"$MANIFEST")
+grep -qE "android:resource\(0x01010025\)=@${SCOPE_ID}" <<<"$SCOPE_NODE" || fail "xposedscope 必须用 android:resource 指向 $SCOPE_ID（@array/xposed_scope），实际: $SCOPE_NODE"
+! grep -q "android:value(0x01010024)" <<<"$SCOPE_NODE" || fail "xposedscope 不能写成 android:value（不会进 Bundle，推荐作用域静默失效）"
+pass "Manifest: xposedmodule / xposedminversion=82 / xposedscope -> android:resource=@array/xposed_scope ($SCOPE_ID)"
 
 # 5. dex：入口类保留，Hooker 允许被 R8 重命名；回调方法名必须保留
 unzip -p "$APK" classes.dex > "$TMP/classes.dex"

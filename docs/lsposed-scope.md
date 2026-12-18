@@ -56,7 +56,7 @@
 ```xml
 <application ...>
     <meta-data android:name="xposedminversion" android:value="82" />
-    <meta-data android:name="xposedscope" android:value="@array/xposed_scope" />
+    <meta-data android:name="xposedscope" android:resource="@array/xposed_scope" />
 </application>
 ```
 ```xml
@@ -218,7 +218,7 @@ emptyCheckedList = tmpChkList 为空
 | 仅换 APK 不改标签 | 若只编辑 release 替换 APK、不动标签，GitHub webhook 无法感知，标签不会更新；最佳实践是每次带有效 APK 提交 release | submission README「Important notes 3」 |
 | Home Page | 支持链接 | submission README「Home Page」 |
 
-> NoHome 当前 `versionCode=4` / `versionName=1.0.3`（`version.properties`），对应首发 tag 应为 **`4-1.0.3`**；版本号升级后标签随之变为 `新versionCode-新versionName`。
+> NoHome 当前 `versionCode=5` / `versionName=1.0.4`（`version.properties`），对应首发 tag 应为 **`5-1.0.4`**；版本号升级后标签随之变为 `新versionCode-新versionName`。
 
 ### 4.4 仓库 Description
 
@@ -254,7 +254,7 @@ NoHome 代码不在运行时按包名白名单拦截，而是「被加载进某�
 
 ## 6. NoHome 落地检查清单（可执行）
 
-### 6.1 现状核对（基于 `NoHome-1.0.3/`）
+### 6.1 现状核对（基于 `NoHome-1.0.4/`）
 
 - 包名：`io.github.elegantgeek.nohome`；入口：`assets/xposed_init = io.github.elegantgeek.nohome.NoHome`；legacy `xposedminversion=82`。
 - Manifest **当前没有** `xposedscope` meta-data；`assets/` 下**只有** `xposed_init`，并无 `xposed_scope`。
@@ -266,7 +266,7 @@ NoHome 代码不在运行时按包名白名单拦截，而是「被加载进某�
 
 1. Manifest 增加：
    ```xml
-   <meta-data android:name="xposedscope" android:value="@array/xposed_scope" />
+   <meta-data android:name="xposedscope" android:resource="@array/xposed_scope" />
    ```
    （或分号串写法，见 §1.1 写法 B。）
 2. 新建 `res/values/arrays.xml`，把已核实的 62 个桌面包名（`staging/xposed_scope.txt`）逐条填入 `<string-array name="xposed_scope">`；**不含模块自身包名**。
@@ -285,7 +285,7 @@ NoHome 代码不在运行时按包名白名单拦截，而是「被加载进某�
 - [ ] 仓库根目录放 `SUMMARY`（无扩展名，一句中文/英文短摘要，对应 Manager 列表简介）。
 - [ ] 仓库根目录放 `README.md`（完整说明：特性、兼容、用法、作用域说明、重启提示）。
 - [ ] 不提交模块源码、`stubs/`、测试与 keystore 进仓库。
-- [ ] 打至少一个 release，**附带签名 APK**；Release Title = versionName，Content = changelog；标签由机器人按 APK 自动改为 `4-1.0.3`（版本升级后同步变化）。
+- [ ] 打至少一个 release，**附带签名 APK**；Release Title = versionName，Content = changelog；标签由机器人按 APK 自动改为 `5-1.0.4`（版本升级后同步变化）。
 - [ ] 在 GitHub 网页上设置仓库 Description（模块名）；API 无法改。
 - [ ] 确认 `versionCode`/`versionName` 与 APK manifest、release 标签一致。
 - [ ] 提交后观察 CI，3 个工作日内确认 Manager 仓库列表出现。
