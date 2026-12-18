@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="io.github.elegantgeek.nohome">
+
+    <uses-sdk
+        android:minSdkVersion="26"
+        android:targetSdkVersion="29" />
+
+    <application
+        android:label="NoHome"
+        android:hasCode="true">
+        <meta-data android:name="xposedmodule" android:value="true" />
+        <meta-data android:name="xposeddescription" android:value="让任意第三方桌面认为自己是系统默认桌面" />
+        <meta-data android:name="xposedminversion" android:value="82" />
+        <!-- 推荐作用域：LSPosed 在 Manager 里把这些包置顶为「Recommended」，仅在用户从未保存过作用域时预填。 -->
+        <meta-data android:name="xposedscope" android:value="@array/xposed_scope" />
+    </application>
+</manifest>
