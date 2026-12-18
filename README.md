@@ -117,7 +117,7 @@ test/fake-launcher  自建假桌面，用于 LSPatch 注入链路自测
 build.sh            编译 → R8 → aapt2 → zipalign → apksigner
 verify.sh           发版门禁
 patch.sh            免 root：LSPatch 注入
-docs/               作用域清单来源与发版说明
+docs/               作用域清单来源、发版规则（RELEASE.md）与历史审查
 ```
 
 ## 安全
