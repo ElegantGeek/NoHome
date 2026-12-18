@@ -2,6 +2,7 @@ package io.github.elegantgeek.nohome;
 
 import android.app.Application;
 import android.content.ComponentName;
+import android.content.ContentResolver;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.content.pm.ResolveInfo;
@@ -43,6 +44,7 @@ public class NoHome implements IXposedHookLoadPackage {
         log("loaded in " + lpparam.packageName);
         hookRole(cl);
         hookPackageManager(cl);
+        hookSettings(cl);
     }
 
     private static void hookRole(ClassLoader cl) {
@@ -80,6 +82,17 @@ public class NoHome implements IXposedHookLoadPackage {
         hook(pm, "queryIntentActivities", Intent.class, flags, null, 8);
         hook(pm, "resolveActivityAsUser", Intent.class, flags, int.class, 9);
         hook(pm, "queryIntentActivitiesAsUser", Intent.class, flags, int.class, 10);
+    }
+
+    /** 桌面若直接读 Settings.Secure 的 home 键判默认桌面（普通 App 可读），把 "home" 伪造成自己。 */
+    private static void hookSettings(ClassLoader cl) {
+        try {
+            Class<?> secure = XposedHelpers.findClass("android.provider.Settings$Secure", cl);
+            hook(secure, "getString", ContentResolver.class, String.class, null, 11);
+            hook(secure, "getStringForUser", ContentResolver.class, String.class, int.class, 12);
+        } catch (Throwable t) {
+            log("Settings.Secure unavailable: " + t);
+        }
     }
 
     /** 单参数 Hook：最后一个参数是 mode。 */
@@ -199,7 +212,7 @@ public class NoHome implements IXposedHookLoadPackage {
         XposedBridge.log(TAG + msg);
     }
 
-    /** 0 isRoleHeld / 1 getRoleHolders / 2 resolve* / 3 query* / 4 getHomeActivities / 5-10 asUser 与 Flags 重载 */
+    /** 0 isRoleHeld / 1 getRoleHolders / 2 resolve* / 3 query* / 4 getHomeActivities / 5-10 asUser 与 Flags 重载 / 11-12 Settings.Secure home 键 */
     private static final class Hooker extends XC_MethodHook {
         private final int mode;
 
@@ -226,6 +239,16 @@ public class NoHome implements IXposedHookLoadPackage {
             if (mode == 1) {
                 if (ROLE_HOME.equals(param.args[0])) {
                     param.setResult(new ArrayList<>(Collections.singletonList(sPkg)));
+                }
+                return;
+            }
+            if (mode == 11 || mode == 12) {
+                if (param.args.length > 1 && "home".equals(param.args[1])) {
+                    String pkg = sPkg;
+                    String activity = sActivity;
+                    if (pkg != null && activity != null) {
+                        param.setResult(new ComponentName(pkg, activity).flattenToString());
+                    }
                 }
                 return;
             }

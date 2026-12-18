@@ -1,5 +1,31 @@
 # Changelog
 
+## [1.0.6] - 2026-12-18
+
+补上最后一条未覆盖的默认桌面判定路径（`Settings.Secure` 的 `home` 键），并修正 review 发现的文档与门禁问题。推荐作用域仍为 53 个第三方桌面，未变。
+
+### 新增
+
+- **Hook `Settings.Secure.getString(ContentResolver, String)` / `getStringForUser(ContentResolver, String, int)`**：部分桌面直接读系统设置里的 `home` 键判断默认桌面（普通 App 可读），返回值为 `ComponentName` 扁平串（`包名/Activity`）。现在键为 `home` 时返回自身，其余键原样放行；失败写入 `NoHome: hook ... failed` 日志。Hook 点共 13 个（Role 2 + PackageManager 9 + Settings 2）。
+
+### 文档修正
+
+- README「兼容性」：原写「已在 OnePlus 13 / Android 17 / LSPosed 2.2.2 上验证模块加载与桌面识别」，实际该机日志只证实过 1.0.1 加载失败；改为准确表述（定位并修复过 1.0.1，1.0.2+ 待真机日志确认）。
+- README：「覆盖 21 条判定路径」与实际 Hook 点不符，改为「13 个 Hook 点」并补 `Settings.Secure` 表格行；方法引用数 7 → 9。
+- `docs/launcher-scope.md`：删掉不存在的「清单文件 `xposed_scope.txt`」，改为描述 `res/values/arrays.xml` 的 `xposed_scope` 数组。
+- `docs/lsposed-scope.md`：版本引用 1.0.4/code 5 → 1.0.6/code 7，tag 示例 `7-1.0.6`。
+
+### 校验加固（verify.sh）
+
+- `xposedmodule`、`xposedminversion`、`xposeddescription` 改为按 meta-data 节点精确断言（原来 `grep -q "82"` 太宽，manifest 任意位置出现 82 就过）。
+- 发布口令扫描从只扫 dex 扩到 dex + AndroidManifest + resources.arsc。
+- 方法引用检查加入 `getString` / `getStringForUser`。
+
+### 体积 / 校验
+
+- APK 9,696 B（1.0.5 为 9,489 B），versionCode 7 / versionName 1.0.6，SHA-256 `2dd8f9c841f87c6e9fb84e427db31bc017224e75e3ceba235c6f71852defe58d`；v1 签名、zipalign、入口 `public <init>`、`xposedscope -> android:resource=@array/xposed_scope`、53 条包名合法；连续构建哈希一致。
+- 与 1.0.5 同签名可覆盖安装。
+
 ## [1.0.5] - 2026-12-18
 
 推荐作用域只保留第三方桌面：移除了 31 个系统自带 / ROM 内置桌面，数组从 84 条降到 53 条。Hook 逻辑与 1.0.4 相同。

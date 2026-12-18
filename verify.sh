@@ -89,9 +89,18 @@ DUP=$(sort "$TMP_SCOPE" | uniq -d)
 pass "推荐作用域: $SCOPE_LINES 个包名，格式合法、无重复、无自身"
 
 MANIFEST=$("$BT/aapt2" dump xmltree --file AndroidManifest.xml "$APK")
-grep -q "xposedmodule" <<<"$MANIFEST" || fail "Manifest 缺少 xposedmodule"
-grep -q "xposedminversion" <<<"$MANIFEST" || fail "Manifest 缺少 xposedminversion"
-grep -q "82" <<<"$MANIFEST" || fail "xposedminversion 不是 82"
+# 取某个 meta-data 节点的所有属性行（从 name 所在行到下一个 E: meta-data 之前）
+meta_node() {
+  awk -v pat="name(0x01010003)=\"$1\"" 'index($0, pat) { hit=1; print; next } hit && /E: meta-data/ { exit } hit { print }' <<<"$MANIFEST"
+}
+MODULE_NODE=$(meta_node xposedmodule)
+[[ -n "$MODULE_NODE" ]] || fail "Manifest 缺少 xposedmodule"
+grep -qE 'value\(0x01010024\)=true' <<<"$MODULE_NODE" || fail "xposedmodule 必须为 true"
+MIN_NODE=$(meta_node xposedminversion)
+[[ -n "$MIN_NODE" ]] || fail "Manifest 缺少 xposedminversion"
+grep -qE 'value\(0x01010024\)=82( |$)' <<<"$MIN_NODE" || fail "xposedminversion 必须为 82，实际: $MIN_NODE"
+DESC_NODE=$(meta_node xposeddescription)
+[[ -n "$DESC_NODE" ]] || fail "Manifest 缺少 xposeddescription"
 grep -q "xposedscope" <<<"$MANIFEST" || fail "Manifest 缺少 xposedscope meta-data（推荐作用域靠它）"
 # LSPosed 读的是 app.metaData.getInt("xposedscope")，只有 android:resource 会被 PackageParser 存成 int 资源 id；
 # 写成 android:value="@array/..." 时 TypedValue 是 TYPE_REFERENCE，Bundle 里根本不会存这个 key（静默失效）。
@@ -122,18 +131,22 @@ pass "入口类保留 public 无参构造 <init>"
 
 # 6. 方法引用与无硬编码包名 / 口令
 STRINGS=$(strings "$TMP/classes.dex")
-for s in isRoleHeld getRoleHolders resolveActivity queryIntentActivities getHomeActivities beforeHookedMethod afterHookedMethod; do
+for s in isRoleHeld getRoleHolders resolveActivity queryIntentActivities getHomeActivities getString getStringForUser beforeHookedMethod afterHookedMethod; do
   grep -q "$s" <<<"$STRINGS" || fail "缺少方法引用 $s"
 done
 ! grep -qi "bitpit" <<<"$STRINGS" || fail "dex 仍含 hardcode 包名 bitpit"
 if [[ -f "$ROOT/keystore.properties" ]]; then
   # shellcheck disable=SC1091
   source "$ROOT/keystore.properties"
+  ALL_TEXT="$STRINGS
+$MANIFEST
+$(cat "$TMP_RES")"
   for pw in "${KEY_STORE_PASSWORD:-}" "${KEY_KEY_PASSWORD:-}"; do
     [[ -n "$pw" ]] || continue
     ! grep -Fq "$pw" <<<"$STRINGS" || fail "dex 含发布口令"
+    ! grep -Fq "$pw" <<<"$ALL_TEXT" || fail "APK 的 Manifest/资源里含发布口令"
   done
-  pass "方法引用齐全，无 hardcode 包名/发布口令（口令文件在，已比对两项）"
+  pass "方法引用齐全，无 hardcode 包名/发布口令（dex + Manifest + resources 均已比对两项）"
 else
   # 源码包不带 keystore.properties，此时无法比对：显式提示，避免“看起来扫过了”的假绿
   pass "方法引用齐全，无 hardcode 包名"

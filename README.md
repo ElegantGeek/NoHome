@@ -1,9 +1,9 @@
 # NoHome
 
-[![Version](https://img.shields.io/badge/version-1.0.5-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.0.6-blue.svg)](CHANGELOG.md)
 [![Android](https://img.shields.io/badge/Android-8.0%2B%20(API%2026%2B)-3ddc84.svg)](#兼容性)
 [![Framework](https://img.shields.io/badge/LSPosed-legacy%20API%2082-8a2be2.svg)](#安装lsposed--root)
-[![Size](https://img.shields.io/badge/APK-~10.5%20KB-lightgrey.svg)](#变更)
+[![Size](https://img.shields.io/badge/APK-~9.5%20KB-lightgrey.svg)](#变更)
 
 让第三方桌面（launcher）在自己的进程里认为**自己就是系统默认桌面**，从此不再弹「设为默认桌面」「欢迎回来，请选择主屏幕应用」这类提示。
 
@@ -15,9 +15,9 @@
 
 - **通用**：一个模块覆盖所有桌面，运行时用当前进程包名自检，不维护包名白名单。
 - **只影响桌面**：进程内找不到自己的 HOME Activity 就直接 no-op，普通 App 即使被误勾选也不会被伪造。
-- **覆盖 21 条默认桌面判定路径**：`RoleManager` 角色查询、`ApplicationPackageManager` 的 `resolve*` / `queryIntentActivities*` / `getHomeActivities`，含 API 33+ 的 `ResolveInfoFlags` 重载与 `*AsUser` 变体。
+- **覆盖 13 个 Hook 点**：`RoleManager` 角色查询、`ApplicationPackageManager` 的 `resolve*` / `queryIntentActivities*` / `getHomeActivities`（含 API 33+ 的 `ResolveInfoFlags` 重载与 `*AsUser` 变体）、`Settings.Secure` 的 `home` 键。
 - **LSPosed 推荐作用域**：Manifest 里声明 `xposedscope` 指向 `@array/xposed_scope`，内置主流**第三方**桌面（Nova / Niagara / Lawnchair / Smart / Kvaesitso 等）的包名，LSPosed 会把它们置顶标「Recommended」。（内置 53 个包名，不收系统自带 / ROM 内置桌面，见[推荐作用域](#推荐作用域)。）
-- **小**：R8 压缩 + v1 签名，APK 约 10.5 KB。
+- **小**：R8 压缩 + v1 签名，APK 约 9.5 KB。
 
 ## 覆盖的 Hook
 
@@ -31,12 +31,13 @@
 | `queryIntentActivities(Intent, ResolveInfoFlags)` | API 33+ 重载，同上 |
 | `getHomeActivities(List)` | 清空传入列表只放自身，并把返回值改成自身 `ComponentName` |
 | `resolveActivityAsUser` / `queryIntentActivitiesAsUser`（int 与 Flags 两套） | 与上同规则 |
+| `Settings.Secure.getString(ContentResolver, String)` / `getStringForUser(…, int)` | 键为 `home` 时返回自身 `ComponentName` 的扁平字符串（`包名/Activity`） |
 
 伪造的 `ActivityInfo` / `ResolveInfo` 先复制真实对象再覆盖包名与组件名，保住 `icon`、`label`、`targetActivity`；`exported=true`、`enabled=true`、`isDefault=true`。
 
 ## 安装（LSPosed / root）
 
-1. 下载并安装 `nohome-1.0.5.apk`（[Releases](../../releases)）。
+1. 下载并安装 `nohome-1.0.6.apk`（[Releases](../../releases)）。
 2. 在 LSPosed 里启用模块。作用域里勾选要伪装的桌面——已内置主流桌面的推荐勾选，选你的桌面即可，多桌面可多选。
 3. 强制停止该桌面，再重新打开。
 
@@ -53,7 +54,7 @@ LSPatch 通过给目标 APK 打补丁加载模块。
 脚本会自动把 LSPatch CLI 下载到 `tools/lspatch.jar`（内置 SHA-256，校验不过直接失败），输出 `dist/patched/*-lspatched.apk`。也可以手动：
 
 ```bash
-java -jar lspatch.jar launcher.apk -m nohome-1.0.5.apk -o out -f
+java -jar lspatch.jar launcher.apk -m nohome-1.0.6.apk -o out -f
 adb uninstall <包名>
 adb install out/*-lspatched.apk
 ```
@@ -77,7 +78,7 @@ LSPosed 的表现：推荐项在作用域列表里置顶并标「Recommended」�
 ## 兼容性
 
 - 最低 Android 8.0（API 26）；`targetSdk 29`、v1-only 签名（为最小体积做的取舍，不影响 LSPosed / LSPatch 加载；不适合上 Google Play）。
-- 已在 OnePlus 13 / Android 17 / LSPosed 2.2.2 上验证模块加载与桌面识别；不同 OEM、不同桌面可能走私有判定路径，弹窗还在就带日志提 issue。
+- 在 OnePlus 13 / Android 17 / LSPosed 2.2.2 上定位并修复过 1.0.1 的加载失败（日志 `InstantiationException: has no zero argument constructor`）；1.0.2 起的修复版尚未在该机回传验证日志，装好后 `logcat` 出现 `NoHome: loaded in <桌面包名>` 才算生效。不同 OEM、不同桌面可能走私有判定路径，弹窗还在就带日志提 issue。
 - 隐藏 API（`getHomeActivities`、`*AsUser`）在部分 ROM 上可能装不上 Hook，日志里会有 `hook ... failed`，主路径（`resolveActivity` / `queryIntentActivities`）不受影响。
 
 ## 构建
@@ -90,7 +91,7 @@ export ANDROID_HOME=/path/to/Android/Sdk
 ./build.sh
 ```
 
-产物：`dist/nohome-1.0.5.apk`。构建确定性：`TZ=UTC`、固定 `SOURCE_DATE_EPOCH`、`zip -X`，同输入同 SHA-256。
+产物：`dist/nohome-1.0.6.apk`。构建确定性：`TZ=UTC`、固定 `SOURCE_DATE_EPOCH`、`zip -X`，同输入同 SHA-256。
 
 签名密钥不入库：`build.sh` 读 `keystore.properties`，没有就要求环境变量 `KEY_STORE_PASSWORD`。
 
@@ -99,10 +100,10 @@ export ANDROID_HOME=/path/to/Android/Sdk
 ## 校验
 
 ```bash
-./verify.sh dist/nohome-1.0.5.apk
+./verify.sh dist/nohome-1.0.6.apk
 ```
 
-检查项：v1 签名且 v2/v3/v4 关闭、zipalign、badging（包名/版本/minSdk 26/targetSdk 29/非 debuggable/无权限）、包内 7 个条目白名单、legacy 入口 `assets/xposed_init`、`xposedscope` 指向资源数组、从 `resources.arsc` 里捞出的包名合法且无重复无自身、dex 只有 2 个类且入口类保留 `public <init>()`、7 个方法引用齐全、无硬编码包名与发布口令。
+检查项：v1 签名且 v2/v3/v4 关闭、zipalign、badging（包名/版本/minSdk 26/targetSdk 29/非 debuggable/无权限）、包内 7 个条目白名单、legacy 入口 `assets/xposed_init`、`xposedscope` 指向资源数组、从 `resources.arsc` 里捞出的包名合法且无重复无自身、dex 只有 2 个类且入口类保留 `public <init>()`、9 个方法引用齐全、无硬编码包名与发布口令。
 
 `<init>` 那条是硬门禁：框架用 `Class.newInstance()` 实例化入口类，R8 一旦裁掉无参构造，模块就「装了但完全没效果」。1.0.1 就是这么翻车的。
 
@@ -129,7 +130,7 @@ docs/               作用域清单来源与历史审查
 
 ## 变更
 
-见 [CHANGELOG.md](CHANGELOG.md)。1.0.5 把推荐作用域收窄为只含第三方桌面（移除 31 个系统自带 / ROM 内置桌面）；功能相关改动与已知问题见 [docs/REVIEW-1.0.2.md](docs/REVIEW-1.0.2.md)。
+见 [CHANGELOG.md](CHANGELOG.md)。1.0.6 补上 `Settings.Secure` 的 `home` 键 Hook；1.0.5 把推荐作用域收窄为只含第三方桌面；功能相关改动与已知问题见 [docs/REVIEW-1.0.2.md](docs/REVIEW-1.0.2.md)。
 
 ## 声明
 

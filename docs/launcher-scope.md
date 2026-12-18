@@ -1,7 +1,7 @@
 # NoHome 推荐作用域清单 — 包名核实来源表
 
 - 模块包名：`io.github.elegantgeek.nohome`（自身不进入清单）
-- 清单文件：`xposed_scope.txt`，每行一个合法 Java 包名，UTF-8 / LF，无注释、无空行、无重复。
+- 清单文件：`res/values/arrays.xml` 的 `xposed_scope` 字符串数组（APK 内通过 Manifest meta-data `xposedscope` 的 `android:resource` 引用；LSPosed 从 `resources.arsc` 读取）。每个条目是合法 Java 包名，无重复。
 - 收录范围：仅 HOME / 桌面类 launcher；不含普通 App、系统设置、皮肤包、图标包、小组件包。
 - 核实口径：Google Play 安装页、F-Droid / IzzyOnDroid、APKMirror、AOSP / ROM 源码、XDA、LSPosed 模块仓库；查不到明确证据的候选包名见文末「剔除清单」。
 - 统计：核实过 84 个（AOSP/类原生 5 · 国产 ROM 19 · 海外厂商 7 · 第三方桌面 53）。
